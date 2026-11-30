@@ -103,4 +103,4 @@ Translates all 7,038 source photographs into `experiments/baseline/generated_ima
 
 ## Acknowledgments
 
-An LLM assistant (Google Gemini) was used to help refactor PyTorch modules, debug tensor dimensions, and format documentation. All experiments, training runs, and quantitative evaluations are my own.
+An LLM assistant was used to help refactor PyTorch modules, debug tensor dimensions. All experiments, training runs, and quantitative evaluations are my own.
