@@ -1,93 +1,44 @@
-# Benchmark Paper
+# Track A Proposal: Reproducing and Extending CycleGAN with Data Augmentation for Monet Style Transfer
 
-- **Paper:** N. C. Rubin, D. W. Berry, A. Kononov, F. D. Malone,
-  T. Khattar, A. White, J. Lee, H. Neven, R. Babbush and
-  A. D. Baczewski, "Quantum computation of stopping power for inertial
-  fusion target design," *PNAS* 121(23), e2317772121 (2024),
-  <https://doi.org/10.1073/pnas.2317772121> (arXiv:
-  <https://arxiv.org/abs/2308.12352>).
+### 1. Benchmark Paper
+* **Full Citation:** G. Lugo-Torres, J. E. Valdez-Rodríguez, D. A. Peralta-Rodríguez, and H. Calvo, *"Comparison of Transfer Style Using a CycleGAN Model with Data Augmentation,"* **Computación y Sistemas**, vol. 27, no. 4, pp. 941–950, 2023. DOI: `10.13053/cys-27-4-4775`.
+* **Venue:** Peer-reviewed Scopus/SciELO journal (*Computación y Sistemas*, Vol. 27, No. 4, 2023).
+* **Paper & Code Links:**
+  * **Full Paper PDF:** https://ipn.mx
+  * **Official Code Repository:** https://github.comLugo1025/Monet-CGAn
 
-- **Venue rank:** PNAS, Q1 in Scimago (Multidisciplinary category).
+---
 
-- **Code and data:** Google Quantum AI's open-source (Apache 2.0)
-  verifier and reference circuit for the Kaggle competition *Verifiable
-  Quantum Circuit Compilation*; the `kickmix` library is in the Qualtran
-  GitHub repository.
+### 2. Result to Reproduce
+* **Target Table & Figure:** **Table 2** and **Figure 3** in Lugo-Torres et al. (2023), reproducing the U-Net CycleGAN training and evaluation pipeline on the `Monet300` unpaired dataset (300 Claude Monet paintings and 7,038 real-world photographs at 256 × 256 RGB).
+* **Paper's Reported Benchmark Numbers (Table 2 — `Monet300` Baseline):**
+  * **100 epochs:** `48.2689` (Memorization-informed Fréchet Inception Distance, lower is better)
+  * **150 epochs (best baseline):** `43.9139`
+  * **Qualitative Result (Figure 3):** Visual comparison grids showing real photographs translated into Monet-style impressionist paintings.
 
-- **Scope:** only Benchmark I (`invsqrt`). The other two competition
-  benchmarks are excluded to keep the project feasible.
+---
 
-# Result to Reproduce
+### 3. Research Question
+> *"Does replacing transposed convolutions with bilinear resize-convolutions and adding data augmentation reduce checkerboard artifacts and improve Fréchet Inception Distance (FID) compared to the baseline U-Net CycleGAN on the 300-image Monet dataset?"*
 
-The paper's Newton--Raphson circuit applies the phase
-$\exp(2\pi i/\sqrt{x})$ to a 22-qubit register for every integer $x$ in
-$[1,\,3{,}133{,}452]$, with relative error below $2^{-24}$. I will
-reproduce its cost and accuracy using the reference code as a guide. The
-problem definition and tolerance follow the verifier's documentation
-(Google Quantum AI, Apache 2.0, Kaggle competition files); the algorithm
-is the paper's, and the register-width names come from the reference
-code's `Precision` class.
+---
 
-- **Metrics:** worst-case relative error, qubit count, Toffoli count,
-  and score $=$ qubits $\times$ Toffoli-equivalents (lower is better).
+### 4. Data and Compute
+* **Dataset:** The unpaired artistic style-transfer dataset used in Lugo-Torres et al. (2023), consisting of **300 authentic Claude Monet paintings** (target style domain) and **7,038 real-world photographs** (source content domain), standardized to 256 × 256 RGB resolution.
+* **Compute Environment:** Local workstation equipped with an **NVIDIA GeForce RTX 5060 Laptop GPU** (8 GB VRAM, PyTorch + CUDA, ~20 seconds per epoch), with Google Colab (T4 GPU) available as a backup environment.
 
-- **Paper's number:** the paper estimates the inverse-square-root
-  arithmetic at about 2,395 Toffolis for $n=6$ (14-bit $x$), using the
-  formula $2137 + 4n^2 + 19n$ (Eq. 50 and the text around it in
-  Section II-D of arXiv:2308.12352), with a relative error of about one
-  part in $4\times10^{8}$. For the benchmark's $n=10$, the formula gives
-  about 2,727 Toffolis (my own calculation). The paper counts the
-  forward computation only, so I will compare it with one direction of
-  my circuit and explain any difference.
+---
 
-# Research Question
+### 5. Project Plan & Fallback
+* **Checkpoint (Friday, 4 December 2026):**
+  * Upload and push the working **baseline `Monet300` CycleGAN model** (`dataset.py`, `models.py`, `losses.py`, `train.py`, `evaluate.py`) to GitHub along with sample visual outputs for the class check-in.
+* **Final Hand-In (Friday, 18 December 2026):**
+  * Compute quantitative **FID** (`pytorch-fid`) and **SSIM** scores, evaluate the Bilinear Resize-Convolution + Data Augmentation extension over 25–50 epochs, submit the 4–6 page IEEE conference paper (with 8+ real references and an LLM usage disclosure), and link the completed Python skills profile in `README.md`.
+* **Fallback Plan:**
+  * If multi-epoch extension runs face time constraints before December 18, compare the baseline and resize-convolution models at a matched 25-epoch budget and analyze visual artifact reduction alongside FID/SSIM trade-offs.
 
-Given the same budget of $N = 50$ circuit evaluations, does an LLM agent
-find a verified circuit with a lower score than the reference, and than
-random search and grid search?
+---
 
-**Method:** I will build a Python agent loop. Each round, the agent
-reads the history of past attempts and proposes new settings for the
-five register widths of the reference circuit (`delta_bits`,
-`coef_bits`, `square_bits`, `product_bits`, `result_bits`). A harness
-then checks the worst-case error with the fixed-point model (it must
-stay below $2^{-24}$), builds the circuit, and runs the official
-verifier for pass/fail and the score (with a reduced number of shots per
-$x$ during the search, and the full default number for the final best
-circuits). The best verified circuit is kept and every attempt is
-logged. All three search methods use the same metrics and the same
-budget, and the reference files are never modified.
-
-# Data and Compute
-
-No dataset is needed, since every $x$ in the range is enumerated. I will
-use Python, NumPy, `kickmix`, pytest, and an LLM API with the key kept
-outside the repository, on Kaggle notebooks or my laptop CPU. Quick
-checks use the model (seconds) and a reduced-shot verifier run; final
-candidates get the official verifier. Full verification is slow, so it
-is used only on finalists. I have run the official verifier on Kaggle
-notebooks; I have not tested Colab.
-
-# Plan
-
-- **By 4 December (checkpoint):** rebuild the reference circuit from
-  source, verify it, and compare its cost and accuracy with the paper's
-  numbers; write the evaluation harness and the random and grid search
-  baselines.
-
-- **By 18 December:** finish the agent loop, run all three methods with
-  the same budget, build and verify the best circuits, compare with a
-  table and a score-versus-evaluations plot, write the IEEE paper (8+
-  real references I have read), finish the README, and publish 2 Kaggle
-  notebooks for the skills profile.
-
-- **Fallback:** if the circuit builder will not run in my environment, I
-  will run the agent on the fixed-point model only, verify Google's
-  provided sample circuit, and report cost changes only for circuits I
-  can build and verify.
-
-# Use of LLMs 
-
-An LLM helped me understand the code and plan this project, and the
-agent itself calls an LLM at run time. All results come from my own
-runs.
+### References
+1. G. Lugo-Torres, J. E. Valdez-Rodríguez, D. A. Peralta-Rodríguez, and H. Calvo, "Comparison of transfer style using a CycleGAN model with data augmentation," *Computación y Sistemas*, vol. 27, no. 4, pp. 941–950, 2023.
+2. J.-Y. Zhu, T. Park, P. Isola, and A. A. Efros, "Unpaired image-to-image translation using cycle-consistent adversarial networks," in *Proc. IEEE ICCV*, 2017, pp. 2223–2232.
