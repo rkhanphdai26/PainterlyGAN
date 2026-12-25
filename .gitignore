@@ -184,6 +184,40 @@ dmypy.json
 .pytype/
 
 # Cython debug symbols
+
+# ==========================================
+# Deep Learning / Kaggle Monet Project Rules
+# ==========================================
+
+# Model checkpoints & weights
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.onnx
+*.safetensors
+checkpoints/
+saved_models/
+
+# Datasets & Kaggle submission zips
+data/
+dataset/
+monet_jpg/
+photo_jpg/
+monet_tfrec/
+photo_tfrec/
+images.zip
+*.zip
+*.tar.gz
+*.tfrec
+
+# Experiment logs & generated bulk outputs
+runs/
+wandb/
+outputs/
+generated_images/
+
+
 cython_debug/
 
 # PyCharm
